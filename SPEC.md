@@ -1,4 +1,4 @@
-# Family Tree Poster: mini spec
+# Artistic Family Tree mini spec
 
 Status: draft v0.1, 22 Nov 2026. Open questions are at the end; each gets settled in its own issue. Early screen mock-ups are in `docs/mockups/`.
 
@@ -119,7 +119,6 @@ The 146-person, 5-generation test tree imports, auto-fits on A3, can be hand-adj
 
 ## Open questions
 
-- App name.
 - Konva or Fabric.js (decided by the spike)?
 - How much of Topola to reuse: parser only, or its layout too?
 - Which chart types after descendants: ancestors, hourglass, fan?
