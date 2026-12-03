@@ -38,4 +38,6 @@ jobs:
           path: |
             dist/
             test-results/**/setup.png
+            test-results/**/spike.png
+            test-results/**/arabic-spike-a3.pdf
           retention-days: 7
