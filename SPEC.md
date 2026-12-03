@@ -1,4 +1,4 @@
-# Family Tree Poster: mini spec
+# Artistic Family Tree mini spec
 
 Status: draft v0.1, 22 Nov 2026. Open questions are at the end; each gets settled in its own issue. Early screen mock-ups are in `docs/mockups/`.
 
@@ -96,7 +96,7 @@ Sample images in the repo must use fictional names. A sample of the target look 
 ## Technical direction
 
 - UI: no framework, with strict TypeScript and Vite. The initial shell is small enough for native HTML, CSS and DOM APIs; avoiding a runtime framework keeps the static bundle and dependencies small. Revisit this choice if the editor's state and UI complexity warrant it.
-- The current shell previews the setup and editor screens; importing, configuration, editing, saving and export are not implemented yet.
+- The current shell previews the setup and editor screens and includes an Arabic text and export prototype with fictional data.
 - Canvas: Fabric.js (MIT), selected by the Arabic spike below. Konva (also MIT)
   remains a fallback if future scene requirements favor its stage model.
 - Layout: own compact tree layout (tidy-tree style), optionally seeded from Topola's layout.
@@ -121,8 +121,6 @@ The 146-person, 5-generation test tree imports, auto-fits on A3, can be hand-adj
 
 ## Open questions
 
-- App name.
-- Konva or Fabric.js: Fabric.js was selected by the Arabic spike (23 Nov 2026).
 - How much of Topola to reuse: parser only, or its layout too?
 - Which chart types after descendants: ancestors, hourglass, fan?
 - Should hidden branches leave a small "+N more" marker on the print?
@@ -134,7 +132,7 @@ The 146-person, 5-generation test tree imports, auto-fits on A3, can be hand-adj
 
 Issue #7 added a non-production comparison at **Preview editor workspace**.
 It uses only fictional names (`ليلى نور بن أحمد`, `Layla Noor Hartwell`, and
-`ليلى Noor — أحمد Hartwell`) and keeps all font loading, shaping, and export in
+`ليلى Noor Hartwell — أحمد`) and keeps all font loading, shaping, and export in
 the browser.
 
 | Concern | Konva | Fabric.js | Result |
@@ -163,11 +161,9 @@ and an embedded font.
 
 Limitations found by the spike:
 
-- PDFKit does not provide full browser bidi line layout for mixed Latin/Arabic
-  runs. The exporter explicitly orders visual word runs for the prototype's
-  RTL base direction. The production exporter must replace that small helper
-  with a complete Unicode Bidirectional Algorithm implementation and tests
-  for punctuation, numbers, parentheses, and line wrapping.
+- PDFKit relies on font shaping for individual runs. The spike uses the MIT-licensed
+  bidi-js implementation of the Unicode Bidirectional Algorithm to order those
+  runs on a single line. Multiline layout remains editor work.
 - Fabric's SVG is vector text, but an SVG viewer must honor the embedded
   `@font-face` data URL; the PDF path is the print-shop authority.
 - This spike proves names on a single line and one font weight. Multiline text,

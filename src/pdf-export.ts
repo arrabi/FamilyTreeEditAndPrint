@@ -1,14 +1,20 @@
-import PDFDocument, * as PDFKit from 'pdfkit';
+import PDFDocument, * as pdfkit from 'pdfkit';
 import Helvetica from 'pdfkit/standard-fonts/Helvetica';
 import {
   A3_LANDSCAPE,
   canvasToPoints,
-  visualWordRuns,
+  visualTextRuns,
   type SpikeText,
 } from './spike-model.ts';
 
-(PDFKit as unknown as { registerStdFonts: (font: unknown) => void })
+(pdfkit as unknown as { registerStdFonts: (font: unknown) => void })
   .registerStdFonts(Helvetica);
+
+const textOptions: PDFKit.Mixins.TextOptions = {
+  baseline: 'top',
+  lineBreak: false,
+  features: ['calt', 'liga', 'rlig'],
+};
 
 export async function exportPdf(
   items: readonly SpikeText[],
@@ -20,7 +26,7 @@ export async function exportPdf(
     compress: true,
     info: {
       Title: 'Arabic canvas rendering spike',
-      Author: 'Family Tree Edit & Print',
+      Author: 'Artistic Family Tree',
       Subject: 'Arabic shaping, mixed-script text, and vector PDF proof',
     },
   });
@@ -51,24 +57,15 @@ export async function exportPdf(
 
   for (const item of items) {
     pdf.font('NotoNaskhArabic').fontSize(canvasToPoints(item.fontSize)).fillColor('#242321');
-    const words = visualWordRuns(item.text, item.direction);
-    const spaceWidth = pdf.widthOfString(' ');
-    const widths = words.map((word) => pdf.widthOfString(word));
-    const totalWidth = widths.reduce((sum, width) => sum + width, 0)
-      + spaceWidth * Math.max(0, words.length - 1);
+    const runs = visualTextRuns(item.text, item.direction);
+    const widths = runs.map((run) => pdf.widthOfString(run, textOptions));
+    const totalWidth = widths.reduce((sum, width) => sum + width, 0);
     let cursor = canvasToPoints(item.x);
     if (item.direction === 'rtl') cursor += canvasToPoints(item.width) - totalWidth;
 
-    words.forEach((word, index) => {
-      const arabic = /[\u0600-\u06ff]/u.test(word);
-      pdf.text(word, cursor, canvasToPoints(item.y), {
-        width: widths[index],
-        align: arabic ? 'right' : 'left',
-        baseline: 'top',
-        lineBreak: false,
-        features: ['calt', 'liga', 'rlig'],
-      });
-      cursor += widths[index] + spaceWidth;
+    runs.forEach((run, index) => {
+      pdf.text(run, cursor, canvasToPoints(item.y), textOptions);
+      cursor += widths[index];
     });
   }
 

@@ -1,4 +1,4 @@
-# Family Tree Edit & Print
+# Artistic Family Tree
 
 A browser app for creating and editing a print-ready family tree poster. The
 current version contains the setup shell and an Arabic rendering spike. The
@@ -23,7 +23,7 @@ visual ideas are in [the mock-ups](docs/mockups/README.md).
 
 ## Local development
 
-Use Node.js 22.18 or newer and npm.
+Use Node.js 22.18 or a later 22.x release, or Node.js 24 and newer. GitHub Actions uses Node.js 24.
 
 ```sh
 npm ci
@@ -37,10 +37,16 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-npm run preview
 ```
 
-The production build is static and is written to `dist/`; it can be served by any static web host. Vite's development and preview servers are only local development tools, not application backends.
+After building, run the browser smoke test against the production output:
+
+```sh
+npx playwright install --only-shell chromium
+npm run test:browser
+```
+
+The production build is static and is written to `dist/`. Run `npm run preview` to open it locally, or serve `dist/` with any static web host.
 
 Choose **Preview editor workspace** to inspect the Arabic spike. Drag any name,
 then export from either canvas. PDF output is A3 landscape (420 × 297 mm) with

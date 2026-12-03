@@ -7,7 +7,7 @@ import {
   canvasToPoints,
   createSpikeTexts,
   spikeTexts,
-  visualWordRuns,
+  visualTextRuns,
 } from '../src/spike-model.ts';
 
 test('spike fixture covers Arabic, English, and mixed bidi names', () => {
@@ -16,13 +16,16 @@ test('spike fixture covers Arabic, English, and mixed bidi names', () => {
   assert.match(texts[1].text, /[A-Za-z]/u);
   assert.match(texts[2].text, /[\u0600-\u06ff].*[A-Za-z].*[\u0600-\u06ff]/u);
   assert.deepEqual(texts.map(({ id }) => id), ['arabic', 'english', 'mixed']);
-  assert.deepEqual(
-    visualWordRuns(texts[2].text, texts[2].direction),
-    ['Hartwell', 'أحمد', '—', 'Noor', 'ليلى'],
-  );
-
   texts[0].x = 0;
   assert.notEqual(texts[0].x, spikeTexts[0].x, 'fixtures remain independent between canvases');
+});
+
+test('orders mixed-script runs while preserving adjacent Latin words and Arabic shaping input', () => {
+  assert.deepEqual(visualTextRuns('ليلى Noor Hartwell', 'rtl'), ['Noor Hartwell', 'ليلى ']);
+  assert.deepEqual(visualTextRuns('ليلى (Noor Hartwell) 2026', 'rtl'), [
+    '2026', ' (', 'Noor Hartwell', 'ليلى )',
+  ]);
+  assert.deepEqual(visualTextRuns('A أحمد نور B', 'ltr'), ['A ', 'أحمد نور', ' B']);
 });
 
 test('canvas coordinates map to exact A3 landscape page dimensions', () => {

@@ -104,6 +104,8 @@ function createFabric(items: SpikeText[]): {
   const textObjects = items.map((item) => new Textbox(item.text, {
     left: item.x,
     top: item.y,
+    originX: 'left',
+    originY: 'top',
     width: item.width,
     fontFamily: 'Noto Naskh Arabic',
     fontSize: item.fontSize,
